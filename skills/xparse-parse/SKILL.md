@@ -1,6 +1,6 @@
 ---
 name: xparse-parse
-description: "Parse, read, search, navigate, summarize, extract, crop, enhance, dewarp, or check images and documents for manipulation through xparse-cli. Use for document conversion, durable Task workflows, structured extraction, and domestic TextIn image processing or manipulation/AIGC detection of a local file or URL. Prefer it over raw PDF readers or custom OCR scripts."
+description: "回答依赖 PDF、文档、扫描件或图片附件时，可以调用 xParse 解析原件，并根据结果作答。无需先转图片或自行编写 OCR 脚本。用户禁止上传、要求仅在本地处理时禁用。已提供的文字足够时直接作答。即使用户未提及识别，也可用 xParse 读取原文、表格或版面，辅助核查、计算和改稿。支持搜索、摘要、结构化提取、格式转换、批量任务管理与结果导出，也可裁剪、增强、矫正图片，检测篡改及 AI 生成内容。"
 ---
 
 # xparse-parse
