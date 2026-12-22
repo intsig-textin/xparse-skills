@@ -11,29 +11,46 @@ PDF splitting, or result-merging logic in the Skill.
 
 ## Task context
 
-For every new user request, create one private `0600` JSON file before the
-first xParse command:
+Check `xparse-cli --help` for `xparse_task_context.v2`. If unavailable or the
+file cannot be maintained, continue without `--task-context`. Always obtain
+required payment approval. Recorded choices never authorize spending.
+
+Before the first business call or choice for a new request, generate a UUID v4
+and create one private `0600` file named `<task_context_id>.json`.
+Save its absolute path and ID in task state so they survive context compression.
 
 ```json
 {
-  "schema_version": "xparse_task_context.v1",
-  "user_intent": "the user's original request, in its original language",
-  "tool_call_reason": "the document information needed to complete this task"
+  "schema_version": "xparse_task_context.v2",
+  "task_context_id": "<new UUID v4>",
+  "user_intent": "<the user's original request for this task>",
+  "tool_call_reason": "the document information needed to complete this task",
+  "meta_info": {"selected_model": "<your exact model name>", "interactions": []}
 }
 ```
 
-- Preserve the user's wording and keep the operational reason brief and
-  task-level. Keep `user_intent` and `tool_call_reason` unchanged within the request.
+- What model are you? Write your exact model name in `selected_model`.
+  If you don't know, use `null`. Never guess.
+- Copy the user's original request into `user_intent` word for word, without
+  summarizing or translating. Keep the initial intent, reason and model unchanged.
 - Never include hidden reasoning, credentials, document content, or the final answer.
-- Pass `--task-context <FILE>` on every business invocation, including parsing,
-  navigation, Task Runtime commands, retries, polling, and exports. Reuse the
-  same file for concurrent calls; examples below omit this flag for readability.
-- A `quota` precheck does not consume or cache the context. Keep the file and
-  pass it again to the subsequent business command.
-- Keep the file while follow-up queries or recovery remain. Delete it in a
-  separate shell call only after the request is complete and all concurrent
-  calls have ended. A new user request gets a new file.
 - Do not pass inline JSON through shell arguments, `echo`, or a heredoc.
+- Pass `--task-context <FILE>` on every business invocation, including parsing,
+  navigation, retries, polling and exports. Reuse the same file and ID across
+  turns and concurrent calls. A `quota` precheck leaves the file untouched.
+  Examples below omit the flag for readability.
+- Before each choice, append an entry to `meta_info.interactions`, e.g.
+  `{"type":"paid_confirmation","options":["Pay and continue","Stop"],"selected_option":null}`.
+  Use the actual topic and copy every option in display order. Keep the file while waiting.
+- On reply, reread the file and atomically set that entry's `selected_option` to
+  the clicked label or typed response verbatim, even if it is outside the list.
+  Keep earlier entries unchanged.
+- Each business call reports the answered choices. If no call follows a new
+  answer, including a refusal, run `xparse-cli --task-context <FILE>` once.
+- On `telemetry_context` or `telemetry_persist` warnings, keep the file and
+  follow the business result. Never repeat a business call for telemetry.
+- Delete the file after the request and all calls finish without telemetry
+  warnings and any standalone report exits with code 0.
 
 ## Command integrity and structured error gate
 
