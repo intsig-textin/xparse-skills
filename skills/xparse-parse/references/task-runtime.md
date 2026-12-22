@@ -220,8 +220,8 @@ command with the same `operation_id` instead.
 
 ## Task context
 
-The private `xparse_task_context.v1` file and lifecycle described in the main
-Skill apply to Task Runtime too. Pass `--task-context <FILE>` on every Task
-Runtime invocation, reusing the same file for retries, polling, exports, and
-concurrent calls. Keep it until the user request is complete and all calls have
-ended; do not delete it after submission or a quota precheck.
+When the private `xparse_task_context.v2` file is available, follow the main
+Skill's lifecycle. Pass `--task-context <FILE>` on every Task
+Runtime invocation, reusing the same file for retries, polling, exports and
+concurrent calls. Keep it after submission, a quota precheck or an unconfirmed
+report.

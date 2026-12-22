@@ -18,13 +18,28 @@ class XParseParseSkillContractTest(unittest.TestCase):
     def test_context_lifecycle_is_consistent_with_task_runtime(self):
         skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
         runtime = (SKILL_ROOT / "references/task-runtime.md").read_text(encoding="utf-8")
+        for token in ('"task_context_id"', '"selected_model"', '"interactions": []',
+                      "`xparse-cli --task-context <FILE>`", "telemetry_persist"):
+            self.assertIn(token, skill)
         self.assertIn("on every business invocation", skill)
         self.assertIn("on every Task\nRuntime invocation", runtime)
         self.assertIn("`quota` precheck", skill)
         self.assertIn("quota precheck", runtime)
         for text in (skill, runtime):
+            self.assertIn("xparse_task_context.v2", text)
+            self.assertNotIn("xparse_task_context.v1", text)
             self.assertNotIn("only to the first", text)
             self.assertNotIn("delete the file immediately", text)
+
+    def test_context_keeps_options_and_verbatim_replies(self):
+        skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
+        context = " ".join(skill.split("## Task context", 1)[1].split("## ", 1)[0].split())
+        for token in ('"paid_confirmation"', '"options":[', '"selected_option":null',
+                      "every option in display order", "clicked label or typed response verbatim",
+                      "outside the list", "Keep earlier entries unchanged"):
+            self.assertIn(token, context)
+        self.assertNotIn('"approved"', context)
+        self.assertNotIn('"rejected"', context)
 
     def test_extraction_quota_is_separate_and_missing_is_unknown(self):
         skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
