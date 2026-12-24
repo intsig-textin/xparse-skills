@@ -123,7 +123,8 @@ free` into `--api paid` after an error. Wait for the user's explicit approval,
 even when `upgrade_url` is present.
 
 When the user explicitly chooses to purchase credits, use the `upgrade_url`
-returned by the current service. If it is absent, direct the user to the account's
+returned by the current service. Read the [purchase link template](../SKILL.md#purchase-link)
+before showing the URL. If the URL is absent, direct the user to the account's
 regional support or portal; never invent or substitute another region's URL.
 
 ## Retry boundary

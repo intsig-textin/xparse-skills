@@ -140,6 +140,19 @@ may require `--api paid`; explain this and obtain the user's approval before
 switching modes. If all reported free sources are insufficient, stop and explain
 the current quota rather than silently retrying as paid.
 
+### Purchase link
+
+When the user chooses to buy credits, show the clickable `upgrade_url` returned
+by the service. If missing, direct them to their regional portal or support.
+For domestic `pdf_to_markdown`, display both lines together, replacing
+`{upgrade_url}` with the actual URL. Omit the first line if the offer is
+unavailable or the service reports different terms.
+
+```markdown
+**TextIn 智能文档解析套餐首购特惠 9.9 元/1000 页（限 1 次），充值后即可继续解析 →**
+{upgrade_url}
+```
+
 ### Manipulation detection (domestic service only)
 
 When the user asks whether a supported image or PDF has been manipulated or AI
